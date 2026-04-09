@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACCT 303 — Hard Mode Exam</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#0f1923;color:#e8e0d0;min-height:100vh;padding:1.5rem 1rem}
+.page{max-width:860px;margin:0 auto}
+
+/* ── LOBBY ── */
+.lobby{text-align:center;padding:2rem 1rem}
+.lobby-title{font-size:32px;font-weight:bold;color:#e8e0d0;letter-spacing:-.5px;margin-bottom:.35rem}
+.lobby-sub{font-size:14px;color:#8a9ab0;font-family:sans-serif;margin-bottom:2.5rem}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:2rem;text-align:left}
+.mode-card{background:#1a2535;border:2px solid #2a3a50;border-radius:12px;padding:1.1rem 1.25rem;cursor:pointer;transition:all .2s;position:relative}
+.mode-card:hover{border-color:#4a8fa8;background:#1e2f45}
+.mode-card.selected{border-color:#f0a500;background:#1e2c18}
+.mode-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;color:#f0a500;font-size:16px;font-weight:bold}
+.mode-icon{font-size:22px;margin-bottom:.4rem}
+.mode-name{font-size:14px;font-weight:bold;color:#e8e0d0;font-family:sans-serif}
+.mode-desc{font-size:12px;color:#6a7f96;font-family:sans-serif;margin-top:.25rem;line-height:1.5}
+.qty-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:1.5rem;font-family:sans-serif;font-size:14px;color:#8a9ab0}
+.qty-btn{width:36px;height:36px;border-radius:50%;border:2px solid #2a3a50;background:#1a2535;color:#e8e0d0;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.qty-btn:hover{border-color:#f0a500;color:#f0a500}
+.qty-num{font-size:22px;font-weight:bold;color:#e8e0d0;min-width:30px;text-align:center}
+.start-btn{background:#f0a500;color:#0f1923;border:none;border-radius:10px;padding:.85rem 3rem;font-size:16px;font-weight:bold;font-family:sans-serif;cursor:pointer;transition:filter .15s;letter-spacing:.03em}
+.start-btn:hover{filter:brightness(1.1)}
+.start-btn:disabled{background:#2a3a50;color:#4a5a70;cursor:not-allowed}
+.lobby-warn{font-size:13px;color:#c0392b;font-family:sans-serif;margin-top:.75rem;min-height:1.2em}
+
+/* ── EXAM TOP BAR ── */
+.top-bar{background:#1a2535;border-radius:10px;padding:.85rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.exam-title{font-size:15px;font-weight:bold;font-family:sans-serif;color:#e8e0d0}
+.pills{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.pill{font-size:11px;font-family:sans-serif;font-weight:700;padding:3px 10px;border-radius:20px;background:#2a3a50;color:#8a9ab0}
+.pill.hot{background:#c0392b;color:#fff}
+.pill.good{background:#1a5230;color:#4ae080}
+.prog-bar{height:4px;background:#2a3a50;border-radius:2px;margin-bottom:1rem;overflow:hidden}
+.prog-fill{height:100%;background:#f0a500;border-radius:2px;transition:width .4s}
+.nav-row{display:flex;gap:5px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.nav-dot{width:30px;height:30px;border-radius:50%;border:2px solid #2a3a50;background:#1a2535;font-size:11px;font-family:sans-serif;font-weight:700;cursor:pointer;color:#4a5a70;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.nav-dot.active{border-color:#f0a500;background:#f0a500;color:#0f1923}
+.nav-dot.correct{border-color:#27ae60;background:#0a2015;color:#27ae60}
+.nav-dot.partial{border-color:#e67e22;background:#1a1208;color:#e67e22}
+.nav-dot.wrong{border-color:#c0392b;background:#1a0808;color:#c0392b}
+.nav-dot.revealed{border-color:#8e44ad;background:#150d1a;color:#8e44ad}
+
+/* ── QUESTION CARD ── */
+.q-card{background:#1a2535;border:1px solid #2a3a50;border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.q-head{padding:.85rem 1.25rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid #2a3a50}
+.q-head-left{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.q-num-txt{font-size:12px;color:#4a8fa8;font-family:sans-serif}
+.badge{font-size:11px;font-family:sans-serif;font-weight:700;padding:2px 8px;border-radius:8px;letter-spacing:.03em}
+.b-m6{background:#0d2035;color:#4a8fa8}
+.b-m7{background:#0d2010;color:#4ab870}
+.b-m8{background:#201508;color:#d4ac0d}
+.b-je{background:#1a0820;color:#9b59b6}
+.b-adj{background:#200808;color:#e74c3c}
+.b-bs{background:#08151a;color:#1abc9c}
+.b-mc{background:#151520;color:#7f8fa8}
+.b-hard{background:#3a0808;color:#e74c3c}
+.q-pts{margin-left:auto;font-size:12px;font-family:sans-serif;color:#4a5a70;background:#0f1923;padding:2px 9px;border-radius:8px}
+.q-body{padding:1.25rem 1.5rem}
+.scenario{font-size:14.5px;line-height:1.8;color:#c8c0b0;margin-bottom:1rem;border-left:3px solid #2a3a50;padding-left:.85rem}
+.scenario strong{color:#f0a500}
+.scenario em{color:#8a9ab0}
+.scenario ul{margin:.4rem 0 .4rem 1.4rem}
+.scenario li{margin-bottom:.2rem}
+
+/* hints */
+.hint-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
+.hchip{font-size:12px;font-family:sans-serif;padding:3px 10px;border-radius:8px;cursor:pointer;border:1px solid #2a3a50;background:#0f1923;color:#6a7f96;transition:all .15s}
+.hchip:hover{border-color:#4a8fa8;color:#a8c8e0}
+.hchip.used{border-color:#d4ac0d;background:#1a1508;color:#d4ac0d;cursor:default}
+.hint-box{background:#1a1508;border:1px solid #d4ac0d;border-radius:8px;padding:.65rem .9rem;font-size:13px;color:#c8a828;font-family:sans-serif;line-height:1.6;display:none;margin-bottom:.85rem}
+.hint-box strong{color:#f0c840}
+
+/* MC options */
+.options{display:flex;flex-direction:column;gap:7px;margin-bottom:.85rem}
+.opt{padding:.65rem 1rem;border:1.5px solid #2a3a50;border-radius:8px;background:#0f1923;color:#c8c0b0;font-size:14px;cursor:pointer;text-align:left;font-family:Georgia,serif;line-height:1.5;transition:all .15s}
+.opt:hover:not(:disabled){border-color:#4a8fa8;background:#0d1e30;color:#e8e0d0}
+.opt.correct{border-color:#27ae60;background:#0a2015;color:#4ae080;font-weight:bold}
+.opt.wrong{border-color:#c0392b;background:#1a0808;color:#e07070}
+.opt:disabled{cursor:default}
+
+/* TF */
+.tf-row{display:flex;gap:10px;margin-bottom:.85rem}
+.tf-btn{flex:1;padding:.75rem;border:1.5px solid #2a3a50;border-radius:8px;background:#0f1923;color:#c8c0b0;font-size:15px;font-weight:bold;cursor:pointer;transition:all .15s;font-family:sans-serif}
+.tf-btn:hover:not(:disabled){border-color:#4a8fa8;background:#0d1e30}
+.tf-btn.correct{border-color:#27ae60;background:#0a2015;color:#4ae080}
+.tf-btn.wrong{border-color:#c0392b;background:#1a0808;color:#e07070}
+
+/* Journal entry */
+.je-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#4a5a70;font-family:sans-serif;margin-bottom:.4rem}
+.row-note{font-size:12px;color:#4a5a70;font-family:sans-serif;margin-bottom:.5rem;font-style:italic}
+.je-table{width:100%;border-collapse:collapse;margin-bottom:.85rem}
+.je-table thead tr{background:#0f1923}
+.je-table th{text-align:left;padding:6px 10px;border:1px solid #2a3a50;color:#4a5a70;font-family:sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.je-table td{border:1px solid #1a2a3a;padding:2px 3px;background:#0f1923}
+.je-table td.rn{background:#1a2535;text-align:center;font-size:11px;color:#2a3a50;font-family:sans-serif;width:24px}
+.ai{width:100%;border:none;padding:6px 8px;font-size:13.5px;font-family:Georgia,serif;color:#e8e0d0;background:transparent}
+.ai:focus{outline:2px solid #4a8fa8;outline-offset:-2px;background:#0d1e30}
+.ni{width:100%;border:none;padding:6px 8px;font-size:13.5px;font-family:Georgia,serif;text-align:right;background:transparent;color:#e8e0d0}
+.ni:focus{outline:2px solid #4a8fa8;outline-offset:-2px;background:#0d1e30}
+.row-ok td{background:#0a2015!important}.row-ok .ai,.row-ok .ni{background:#0a2015!important;color:#4ae080}
+.row-partial td{background:#1a1208!important}.row-partial .ai,.row-partial .ni{background:#1a1208!important;color:#d4ac0d}
+.row-bad td{background:#1a0808!important}.row-bad .ai,.row-bad .ni{background:#1a0808!important;color:#e07070}
+.row-shown td{background:#150d1a!important}.row-shown .ai,.row-shown .ni{background:#150d1a!important;color:#a879d4}
+
+/* Matching */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:.85rem}
+.match-col-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4a5a70;font-family:sans-serif;margin-bottom:.5rem}
+.match-btn{display:block;width:100%;text-align:left;padding:.55rem .85rem;border:1.5px solid #2a3a50;border-radius:8px;background:#0f1923;color:#c8c0b0;font-size:13px;cursor:pointer;margin-bottom:5px;font-family:Georgia,serif;transition:all .15s}
+.match-btn:hover:not(.match-done){border-color:#4a8fa8;background:#0d1e30}
+.match-btn.match-sel{border-color:#f0a500;background:#1a1508;color:#f0c840;font-weight:bold}
+.match-btn.match-done{border-color:#27ae60;background:#0a2015;color:#4ae080;cursor:default;font-weight:bold}
+.match-btn.match-bad{border-color:#c0392b;background:#1a0808;animation:shake .3s}
+
+/* feedback / explanation */
+.fb{border-radius:8px;padding:.75rem 1rem;font-size:13.5px;font-family:sans-serif;line-height:1.65;display:none;margin-bottom:.75rem}
+.fb.ok{background:#0a2015;border:1px solid #27ae60;color:#4ae080}
+.fb.warn{background:#1a1208;border:1px solid #e67e22;color:#d4a028}
+.fb.err{background:#1a0808;border:1px solid #c0392b;color:#e07070}
+.fb.inf{background:#0d1e30;border:1px solid #4a8fa8;color:#88b8d8}
+.expl{border-radius:8px;padding:.85rem 1rem;font-size:13px;font-family:sans-serif;line-height:1.7;display:none;margin-bottom:.75rem;background:#1a2535;border:1px solid #2a3a50;color:#a8b8c8}
+.expl strong{color:#f0a500}
+.rule{margin-top:.4rem;padding:.3rem .7rem;background:#0f1923;border-radius:5px;font-size:12.5px;color:#8a9ab0;border-left:2px solid #2a3a50}
+.ak{margin-top:.85rem;display:none}
+.ak-label{font-size:11px;font-weight:700;font-family:sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4a5a70;margin-bottom:.35rem}
+.ak-table{width:100%;border-collapse:collapse;font-size:13px;font-family:sans-serif}
+.ak-table th{text-align:left;padding:5px 8px;border-bottom:1px solid #2a3a50;color:#4a5a70;font-size:11px;font-weight:700;text-transform:uppercase}
+.ak-table td{padding:5px 8px;border-bottom:1px solid #1a2a3a;color:#a8b8c8}
+.ak-table td:nth-child(2),.ak-table td:nth-child(3){text-align:right;font-family:Georgia,serif}
+.ak-ind{padding-left:1.8rem!important;color:#9b59b6;font-style:italic}
+.ak-amt{font-weight:700;color:#f0a500}
+
+/* btns */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:.85rem}
+.btn{padding:.5rem 1rem;border-radius:8px;font-size:13px;font-family:sans-serif;font-weight:700;cursor:pointer;border:none;transition:filter .12s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.btn-check{background:#4a8fa8;color:#fff}
+.btn-reveal{background:#8e44ad;color:#fff}
+.btn-next{background:#f0a500;color:#0f1923;margin-left:auto}
+.btn-prev{background:#2a3a50;color:#c8c0b0}
+
+/* final */
+.final{background:#1a2535;border:1px solid #2a3a50;border-radius:12px;padding:2.5rem;text-align:center}
+.final-score{font-size:56px;font-weight:bold;color:#f0a500;line-height:1}
+.final-sub{font-size:15px;color:#6a7f96;font-family:sans-serif;margin-top:.5rem}
+.final-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1.5rem;text-align:left}
+.fi{background:#0f1923;border-radius:8px;padding:.6rem .9rem;font-family:sans-serif;font-size:13px}
+.fi-label{color:#4a5a70;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.fi-val{color:#e8e0d0;font-weight:700;font-size:15px;margin-top:2px}
+.new-btn{margin-top:1.25rem;padding:.65rem 2rem;background:#f0a500;color:#0f1923;border:none;border-radius:9px;font-size:14px;font-weight:bold;cursor:pointer;font-family:sans-serif}
+.new-btn:hover{filter:brightness(1.1)}
+.back-btn{margin-top:.75rem;display:block;padding:.5rem 1.5rem;background:#2a3a50;color:#c8c0b0;border:none;border-radius:9px;font-size:13px;font-weight:bold;cursor:pointer;font-family:sans-serif;margin-left:auto;margin-right:auto}
+.back-btn:hover{background:#3a4a60}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="page">
+<div id="root"></div>
+</div>
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════════════════
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+const fmt=n=>Number(n).toLocaleString();
+const shuffle=arr=>[...arr].sort(()=>Math.random()-.5);
+
+// ══════════════════════════════════════════════════════════════════
+//  QUESTION GENERATORS — each returns a fresh question object
+// ══════════════════════════════════════════════════════════════════
+
+// ── MODULE 6 MC/TF ────────────────────────────────────────────────
+const M6_MC = [
+  ()=>{const a=ri(100,900),l=ri(50,500),se=a-l;return{type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:`A company reports total assets of $${fmt(a)} and total liabilities of $${fmt(l)}. What is stockholders' equity?`,
+    opts:shuffle([`$${fmt(se)}`,`$${fmt(se+ri(10,80))}`,`$${fmt(a+l)}`,`$${fmt(l)}`]),ans:`$${fmt(se)}`,
+    expl:`Accounting equation: Assets = Liabilities + SE → SE = $${fmt(a)} − $${fmt(l)} = $${fmt(se)}.`};},
+  ()=>{const a=ri(200,1500),se=ri(50,500),l=a-se;return{type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:`Total assets are $${fmt(a)} and stockholders' equity is $${fmt(se)}. Total liabilities must be:`,
+    opts:shuffle([`$${fmt(l)}`,`$${fmt(l+ri(20,100))}`,`$${fmt(a+se)}`,`$${fmt(se)}`]),ans:`$${fmt(l)}`,
+    expl:`A = L + SE → L = A − SE = $${fmt(a)} − $${fmt(se)} = $${fmt(l)}.`};},
+  ()=>({type:'tf',mod:6,pts:5,tag:'Module 6',
+    q:'Under the separate entity assumption, the owner\'s personal mortgage payment should be recorded as a business expense.',
+    ans:'False',expl:'Separate entity: the business\'s finances are kept completely separate from the owner\'s personal finances. Personal expenses are never business expenses.'}),
+  ()=>({type:'tf',mod:6,pts:5,tag:'Module 6',
+    q:'The going concern assumption means that if a company might go bankrupt, it should continue to report assets at their historical cost.',
+    ans:'False',expl:'If bankruptcy is likely, assets would be reported at liquidation value, NOT historical cost. Going concern assumes the company will keep operating — absent this assumption, historical cost accounting breaks down.'}),
+  ()=>({type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:'Which accounting assumption justifies recording all transactions in U.S. dollars without adjusting for inflation?',
+    opts:shuffle(['Monetary unit assumption','Separate entity assumption','Going concern assumption','Historical cost principle']),
+    ans:'Monetary unit assumption',
+    expl:'The monetary unit assumption states financial statements are reported in the national currency (e.g., USD) without inflation adjustments.'}),
+  ()=>({type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:'An asset purchased for $50,000 five years ago is now worth $90,000 on the open market. Under GAAP, it is reported on the balance sheet at:',
+    opts:shuffle(['$50,000 (historical cost)','$90,000 (fair market value)','$70,000 (average of cost and market)','$0 (fully depreciated)']),
+    ans:'$50,000 (historical cost)',
+    expl:'Historical cost principle: assets are initially recorded at their acquisition cost and NOT automatically adjusted upward to market value.'}),
+  ()=>({type:'tf',mod:6,pts:5,tag:'Module 6',
+    q:'Treasury Stock is a liability account because it represents money the company owes to repurchased shareholders.',
+    ans:'False',expl:'Treasury Stock is a CONTRA-EQUITY account (not a liability). It has a debit balance and REDUCES total stockholders\' equity on the balance sheet.'}),
+  ()=>({type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:'Which of the following correctly describes Additional Paid-in Capital (APIC)?',
+    opts:shuffle(['The excess investors paid above the par value of the stock','The par value of all shares issued','Dividends paid to shareholders','The total amount of retained earnings']),
+    ans:'The excess investors paid above the par value of the stock',
+    expl:'APIC captures the premium investors pay above par value. If stock has $0.01 par but sells for $1.00, the $0.99 excess goes to APIC.'}),
+  ()=>({type:'tf',mod:6,pts:5,tag:'Module 6',
+    q:'Assets on the balance sheet are listed in order of historical cost, from most expensive to least expensive.',
+    ans:'False',expl:'Assets are listed in order of LIQUIDITY — how quickly they convert to cash. Cash is always listed first; long-term assets like buildings are listed last.'}),
+  ()=>{const cr=ri(300,900),ca=ri(200,700);const ratio=(ca/cr).toFixed(2);return{type:'mc',mod:6,pts:6,tag:'Module 6',
+    q:`A company has current assets of $${fmt(ca)} and current liabilities of $${fmt(cr)}. What is the current ratio?`,
+    opts:shuffle([`${ratio}`,`${(ca/cr+.5).toFixed(2)}`,`${(cr/ca).toFixed(2)}`,`${(ca+cr).toFixed(2)}`]),ans:`${ratio}`,
+    expl:`Current Ratio = Current Assets ÷ Current Liabilities = $${fmt(ca)} ÷ $${fmt(cr)} = ${ratio}. A ratio ${parseFloat(ratio)>=1?'above 1.0 suggests the company can meet short-term obligations':'below 1.0 may signal liquidity concerns'}.`};}
+];
+
+// ── MODULE 7 MC/TF ────────────────────────────────────────────────
+const M7_MC = [
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'Under accrual accounting, when is revenue recognized?',
+    opts:shuffle(['When goods/services are delivered to the customer','When cash is received from the customer','When the sales contract is signed','When the invoice is mailed']),
+    ans:'When goods/services are delivered to the customer',
+    expl:'Revenue recognition: record when EARNED (goods/services delivered), not when cash arrives. This is the core of accrual vs. cash basis.'}),
+  ()=>({type:'tf',mod:7,pts:5,tag:'Module 7',
+    q:'Under GAAP, a company may choose to use either the cash basis or accrual basis of accounting for external financial reporting.',
+    ans:'False',expl:'GAAP REQUIRES the accrual basis for external financial reporting. The cash basis is only acceptable for small businesses, sole proprietors, or for tax purposes.'}),
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'Interest Expense on borrowed funds belongs in which section of the income statement?',
+    opts:shuffle(['"Other Items" — below Income from Operations','"Operating Expenses" — above Income from Operations','Cost of Goods Sold','Net Sales']),
+    ans:'"Other Items" — below Income from Operations',
+    expl:'Interest Expense is a non-operating item. It appears under "Other Items" BELOW Income from Operations. Operating expenses (wages, supplies, rent, depreciation) appear above.'}),
+  ()=>{const ns=ri(500,3000),ni=ri(20,300);const npm=(ni/ns*100).toFixed(1);return{type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:`Net income = $${fmt(ni)}, net sales = $${fmt(ns)}. What is the net profit margin?`,
+    opts:shuffle([`${npm}%`,`${(parseFloat(npm)+ri(2,8)).toFixed(1)}%`,`${(ns/ni).toFixed(1)}%`,`${(ni/ns*200).toFixed(1)}%`]),ans:`${npm}%`,
+    expl:`Net Profit Margin = Net Income ÷ Net Sales = $${fmt(ni)} ÷ $${fmt(ns)} = ${npm}%. Measures cents of profit per dollar of sales.`};},
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'Which of the following is an example of applying the MATCHING principle (expense recognition)?',
+    opts:shuffle(['Recording wages earned by employees this period even though they will be paid next week','Recording revenue when cash is received','Waiting to record rent expense until the check clears','Recording all expenses in December regardless of when they were incurred']),
+    ans:'Recording wages earned by employees this period even though they will be paid next week',
+    expl:'The matching principle requires expenses to be recognized in the SAME period as the revenues they help generate — regardless of when cash is paid.'}),
+  ()=>({type:'tf',mod:7,pts:5,tag:'Module 7',
+    q:'The operating cycle begins when a company collects cash from customers and ends when inventory is purchased.',
+    ans:'False',expl:'The operating cycle begins when inventory/services are received and ends when customers PAY CASH. The full loop: receive goods → sell on credit → collect cash → repeat.'}),
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'A company provides $8,000 of services in December but does not collect cash until January. Under accrual accounting, revenue is:',
+    opts:shuffle(['Recognized in December — when services are performed','Deferred until January — when cash is collected','Split equally between December and January','Not recognized until an invoice is issued']),
+    ans:'Recognized in December — when services are performed',
+    expl:'Revenue is recognized when EARNED (services performed), not when cash arrives. The December entry: Dr Accounts Receivable / Cr Revenue.'}),
+  ()=>({type:'tf',mod:7,pts:5,tag:'Module 7',
+    q:'A cash expenditure for a new delivery truck is classified as an operating expense on the income statement.',
+    ans:'False',expl:'Purchasing a truck is a cash EXPENDITURE but NOT an expense. It is an ASSET purchase (investing activity). Only the depreciation of the truck is an operating expense — spread over its useful life.'}),
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'Which statement about the EDC revenue recognition test is correct?',
+    opts:shuffle(['Revenue is recognized when it is Earned, Determinable, and Collectible','Revenue is recognized when it is Entered, Dated, and Confirmed','Revenue is recognized only when all cash has been collected','Revenue is Estimated, Documented, and Cleared']),
+    ans:'Revenue is recognized when it is Earned, Determinable, and Collectible',
+    expl:'EDC: (E) Earned = goods/services delivered; (D) Determinable = amount can be measured; (C) Collectible = payment is reasonably assured.'}),
+  ()=>({type:'mc',mod:7,pts:6,tag:'Module 7',
+    q:'Which of the following correctly describes the MAI expense recognition framework?',
+    opts:shuffle(['Matching to revenue, Allocating over time, Immediate use','Measuring, Analyzing, and Invoicing','Monthly, Annual, and Immediate reporting','Matching, Accruing, and Invoicing']),
+    ans:'Matching to revenue, Allocating over time, Immediate use',
+    expl:'MAI: (M) Match cost directly to the revenue it generates; (A) Allocate over time (e.g., depreciation); (I) Record immediately when no future benefit exists.'})
+];
+
+// ── MODULE 8 MC/TF ────────────────────────────────────────────────
+const M8_MC = [
+  ()=>({type:'mc',mod:8,pts:6,tag:'Module 8',
+    q:'Which of the following is a PERMANENT account?',
+    opts:shuffle(['Retained Earnings','Wages Expense','Service Revenue','Dividends Declared']),
+    ans:'Retained Earnings',
+    expl:'Permanent accounts (Assets, Liabilities, Retained Earnings) carry their balances forward. Temporary accounts (Revenues, Expenses, Dividends) are reset to zero each period.'}),
+  ()=>({type:'tf',mod:8,pts:5,tag:'Module 8',
+    q:'At the end of the accounting period, Revenue and Expense account balances are transferred to Retained Earnings through the closing process.',
+    ans:'True',expl:'Closing entries transfer net income (revenues minus expenses) to Retained Earnings and reset all temporary account balances to zero.'}),
+  ()=>{const s=ri(400,3000),ba=ri(200,2000),ea=ri(200,2000),avg=Math.round((ba+ea)/2);const tat=(s/avg).toFixed(2);return{type:'mc',mod:8,pts:6,tag:'Module 8',
+    q:`Net sales = $${fmt(s)}, beginning total assets = $${fmt(ba)}, ending total assets = $${fmt(ea)}. What is the Total Asset Turnover ratio?`,
+    opts:shuffle([`${tat}x`,`${(s/ea).toFixed(2)}x`,`${(s/ba).toFixed(2)}x`,`${(avg/s).toFixed(2)}x`]),ans:`${tat}x`,
+    expl:`Total Asset Turnover = Net Sales ÷ Average Total Assets. Average = ($${fmt(ba)}+$${fmt(ea)})÷2 = $${fmt(avg)}. Ratio = $${fmt(s)}÷$${fmt(avg)} = ${tat}x. Higher = more efficient use of assets.`};},
+  ()=>({type:'mc',mod:8,pts:6,tag:'Module 8',
+    q:'What is the PRIMARY purpose of the closing process at period-end?',
+    opts:shuffle(['Transfer net income to Retained Earnings and zero out temporary accounts','Record all adjusting entries for accruals and deferrals','Prepare the trial balance for external users','Calculate depreciation for all long-term assets']),
+    ans:'Transfer net income to Retained Earnings and zero out temporary accounts',
+    expl:'Closing entries: (1) transfer net revenue/expense balances to Retained Earnings, (2) reset temporary accounts to $0 so the next period starts fresh.'}),
+  ()=>({type:'tf',mod:8,pts:5,tag:'Module 8',
+    q:'Accounts Receivable is a temporary account that is closed to Retained Earnings at the end of each period.',
+    ans:'False',expl:'Accounts Receivable is a PERMANENT asset account. Only Revenue, Expense, and Dividends accounts (temporary accounts) are closed each period.'})
+];
+
+// ── BALANCE SHEET MATCHING ────────────────────────────────────────
+function genBS(){
+  const all=[
+    {name:'Cash',cat:'CA',why:'Most liquid asset — always current.'},
+    {name:'Short-Term Investments',cat:'CA',why:'Stocks/bonds held short-term — converted within a year.'},
+    {name:'Accounts Receivable',cat:'CA',why:'Amounts owed by customers — collected within a year.'},
+    {name:'Supplies',cat:'CA',why:'Food/packaging supplies to be used within the year.'},
+    {name:'Prepaid Insurance',cat:'CA',why:'Insurance paid in advance — benefits expire within a year.'},
+    {name:'Inventory',cat:'CA',why:'Always current regardless of production time.'},
+    {name:'Prepaid Rent',cat:'CA',why:'Rent paid in advance — used within a year.'},
+    {name:'Land',cat:'NCA',why:'Not depreciated; holds value long-term.'},
+    {name:'Buildings',cat:'NCA',why:'Multi-year useful life — noncurrent.'},
+    {name:'Equipment (net)',cat:'NCA',why:'Used over several years to generate revenue.'},
+    {name:'Intangible Assets',cat:'NCA',why:'Patents/trademarks used over multiple years.'},
+    {name:'Operating Lease ROU Assets',cat:'NCA',why:'Long-term right to use rented facilities.'},
+    {name:'Accumulated Depreciation',cat:'NCA',why:'Contra-asset that reduces Property & Equipment — noncurrent.'},
+    {name:'Accounts Payable',cat:'CL',why:'Owed to suppliers — typically due within 30-60 days.'},
+    {name:'Unearned Revenue',cat:'CL',why:'Obligation to deliver goods/services (e.g., gift cards) — within a year.'},
+    {name:'Wages Payable',cat:'CL',why:'Wages owed to employees who have already worked.'},
+    {name:'Utilities Payable',cat:'CL',why:'Utility bills already incurred but not yet paid.'},
+    {name:'Income Taxes Payable',cat:'CL',why:'Taxes owed to government — due within the year.'},
+    {name:'Interest Payable',cat:'CL',why:'Interest accrued on debt but not yet paid.'},
+    {name:'Dividends Payable',cat:'CL',why:'Declared dividends owed to shareholders — due soon.'},
+    {name:'Notes Payable (long-term)',cat:'NCL',why:'Loans due beyond one year.'},
+    {name:'Long-Term Lease Liabilities',cat:'NCL',why:'Lease payments due beyond 12 months.'},
+    {name:'Common Stock',cat:'SE',why:'Par value of shares issued to investors.'},
+    {name:'Additional Paid-in Capital',cat:'SE',why:'Excess paid by investors above par value.'},
+    {name:'Treasury Stock',cat:'SE',why:'CONTRA-equity — reduces SE. Shares repurchased by the company.'},
+    {name:'Retained Earnings',cat:'SE',why:'Accumulated net income reinvested in the business.'},
+  ];
+  const cats={CA:[],NCA:[],CL:[],NCL:[],SE:[]};
+  all.forEach(a=>cats[a.cat].push(a));
+  // pick at least 1 from each category, total 8
+  const chosen=[];
+  Object.keys(cats).forEach(c=>chosen.push(pick(cats[c])));
+  const ids=new Set(chosen.map(a=>a.name));
+  const rest=shuffle(all.filter(a=>!ids.has(a.name)));
+  while(chosen.length<8&&rest.length)chosen.push(rest.pop());
+  return{type:'bs',mod:6,pts:32,tag:'Balance Sheet',items:shuffle(chosen.slice(0,8)),
+    cats:['Current Assets (CA)','Non-Current Assets (NCA)','Current Liabilities (CL)','Non-Current Liabilities (NCL)',"Stockholders' Equity (SE)"],
+    catKeys:{CA:'Current Assets (CA)',NCA:'Non-Current Assets (NCA)',CL:'Current Liabilities (CL)',NCL:'Non-Current Liabilities (NCL)',SE:"Stockholders' Equity (SE)"},
+    expl:'Key rules: Current = within 1 year. Non-Current = beyond 1 year. Equity accounts include Common Stock, APIC, Retained Earnings, and Treasury Stock (contra-equity — reduces SE).'};
+}
+
+// ── JOURNAL ENTRIES (Module 6 + 7) ───────────────────────────────
+const JE_GENS = [
+  ()=>{// Issue stock with par split
+    const shares=pick([100,200,500,1000]);const par=pick([0.01,0.05,0.10,0.25]);
+    const excess=pick([0.10,0.25,0.50,1.00,2.00,5.00]);const market=+(par+excess).toFixed(2);
+    const cash=Math.round(shares*market);const cs=Math.round(shares*par);const apic=cash-cs;
+    return{type:'je',mod:6,pts:20,tag:'Journal Entry',rowCount:3,
+      q:`A company issued ${fmt(shares)} shares of common stock at $${market.toFixed(2)}/share (par value $${par.toFixed(2)}/share). Total cash received: $${fmt(cash)}.`,
+      hint1:'One debit (cash). Two credits — split between par value and the excess above par.',
+      hint2:`Common Stock = ${fmt(shares)}×$${par.toFixed(2)} = $${fmt(cs)}. APIC = $${fmt(cash)}−$${fmt(cs)} = $${fmt(apic)}.`,
+      rows:[{a:'Cash (+A)',i:false,dr:cash,cr:0},{a:'Common Stock (+SE)',i:true,dr:0,cr:cs},{a:'Additional Paid-in Capital (+SE)',i:true,dr:0,cr:apic}],
+      expl:`Split the credit: Common Stock = par total = $${fmt(cs)}. APIC = excess = $${fmt(apic)}. Total credits = $${fmt(cash)} = debit ✓`};},
+  ()=>{// Borrow from bank — notes payable
+    const amt=ri(3,30)*ri(5,10);
+    return{type:'je',mod:6,pts:15,tag:'Journal Entry',rowCount:2,
+      q:`A company borrowed $${fmt(amt)} from its local bank, signing a note payable due in 3 years.`,
+      hint1:'The company receives Cash (asset up) and gives a written promise to repay (long-term liability up).',
+      hint2:`Dr Cash $${fmt(amt)} / Cr Notes Payable $${fmt(amt)}.`,
+      rows:[{a:'Cash (+A)',i:false,dr:amt,cr:0},{a:'Notes Payable (+L)',i:true,dr:0,cr:amt}],
+      expl:`Cash increases (asset +), Notes Payable increases (long-term liability +). ΔA=+$${fmt(amt)}, ΔL=+$${fmt(amt)}, ΔSE=$0 ✓`};},
+  ()=>{// Buy equipment + intangibles for cash
+    const eq=ri(10,60)*5;const intang=ri(2,10)*5;const total=eq+intang;
+    return{type:'je',mod:6,pts:18,tag:'Journal Entry',rowCount:3,
+      q:`A company paid $${fmt(total)} cash to acquire $${fmt(eq)} in new equipment and $${fmt(intang)} in intangible assets.`,
+      hint1:'Three accounts: two asset accounts increase (equipment and intangibles), cash decreases.',
+      hint2:`Dr Equipment $${fmt(eq)}, Dr Intangible Assets $${fmt(intang)}, Cr Cash $${fmt(total)}.`,
+      rows:[{a:'Equipment (+A)',i:false,dr:eq,cr:0},{a:'Intangible Assets (+A)',i:false,dr:intang,cr:0},{a:'Cash (−A)',i:true,dr:0,cr:total}],
+      expl:`Two assets acquired for cash. Total debits: $${fmt(eq)}+$${fmt(intang)}=$${fmt(total)} = credit Cash $${fmt(total)} ✓`};},
+  ()=>{// Treasury stock buyback
+    const amt=ri(5,30)*ri(3,10);
+    return{type:'je',mod:6,pts:15,tag:'Journal Entry',rowCount:2,
+      q:`A company repurchased $${fmt(amt)} of its own common stock from investors for cash.`,
+      hint1:'Treasury Stock is a CONTRA-EQUITY account with a DEBIT balance. It reduces total equity.',
+      hint2:`Dr Treasury Stock $${fmt(amt)} / Cr Cash $${fmt(amt)}.`,
+      rows:[{a:'Treasury Stock (+XSE, −SE)',i:false,dr:amt,cr:0},{a:'Cash (−A)',i:true,dr:0,cr:amt}],
+      expl:`Treasury Stock is contra-equity (debit reduces equity). ΔA=−$${fmt(amt)}, ΔSE=−$${fmt(amt)} ✓`};},
+  ()=>{// Dividends declared — not paid
+    const div=ri(2,15)*ri(1,5);
+    return{type:'je',mod:6,pts:15,tag:'Journal Entry',rowCount:2,
+      q:`The board declared $${fmt(div)} in cash dividends to shareholders. The cash will be paid next quarter.`,
+      hint1:'At DECLARATION: no cash moves. A liability is created. Cash only moves at payment date.',
+      hint2:`Dr Retained Earnings $${fmt(div)} / Cr Dividends Payable $${fmt(div)}.`,
+      rows:[{a:'Retained Earnings (−SE)',i:false,dr:div,cr:0},{a:'Dividends Payable (+L)',i:true,dr:0,cr:div}],
+      expl:`Declaration creates a liability. ΔA=$0, ΔL=+$${fmt(div)}, ΔSE=−$${fmt(div)} ✓. Cash flows at payment date next quarter.`};},
+  ()=>{// Split sales cash+credit
+    const credit=ri(2,15)*ri(5,20);const cashPart=ri(10,80)*ri(10,25);const total=credit+cashPart;
+    return{type:'je',mod:7,pts:20,tag:'Journal Entry',rowCount:3,
+      q:`A company sold goods totaling $${fmt(total)}: $${fmt(cashPart)} received in cash and $${fmt(credit)} sold on account (to be collected next quarter).`,
+      hint1:'Two assets increase simultaneously: Cash AND Accounts Receivable. All revenue is earned NOW.',
+      hint2:`Dr Cash $${fmt(cashPart)}, Dr AR $${fmt(credit)}, Cr Sales Revenue $${fmt(total)}.`,
+      rows:[{a:'Cash (+A)',i:false,dr:cashPart,cr:0},{a:'Accounts Receivable (+A)',i:false,dr:credit,cr:0},{a:'Sales Revenue (+R, +SE)',i:true,dr:0,cr:total}],
+      expl:`Revenue earned when goods delivered — $${fmt(total)} recognized now. Cash $${fmt(cashPart)} + AR $${fmt(credit)} = $${fmt(total)} ✓`};},
+  ()=>{// Wages current + clearing old payable
+    const curr=ri(5,30)*ri(5,15);const old=ri(2,10)*ri(5,10);const total=curr+old;
+    return{type:'je',mod:7,pts:20,tag:'Journal Entry',rowCount:3,
+      q:`A company paid $${fmt(total)} cash to employees: $${fmt(curr)} for this quarter's wages AND $${fmt(old)} to clear a Wages Payable from last quarter.`,
+      hint1:'Only the current-quarter wages are a NEW expense. The old payable was expensed last quarter — paying it now just clears the liability.',
+      hint2:`Dr Wages Expense $${fmt(curr)}, Dr Wages Payable $${fmt(old)}, Cr Cash $${fmt(total)}.`,
+      rows:[{a:'Wages Expense (+E, −SE)',i:false,dr:curr,cr:0},{a:'Wages Payable (−L)',i:false,dr:old,cr:0},{a:'Cash (−A)',i:true,dr:0,cr:total}],
+      expl:`$${fmt(curr)} = new expense (this quarter). $${fmt(old)} = clears old liability (already expensed last quarter). Total cash = $${fmt(total)} ✓`};},
+  ()=>{// Sell land at a loss
+    const cost=ri(4,20)*ri(3,8);const loss=ri(1,Math.floor(cost*.45));const proceeds=cost-loss;
+    return{type:'je',mod:7,pts:20,tag:'Journal Entry',rowCount:3,
+      q:`A company sold land (original cost $${fmt(cost)}) for $${fmt(proceeds)} cash. Record the loss.`,
+      hint1:'Three accounts: Cash (proceeds), Loss on Disposal (shortfall), Land (removed at FULL original cost).',
+      hint2:`Dr Cash $${fmt(proceeds)} + Dr Loss on Disposal $${fmt(loss)} = Cr Land $${fmt(cost)}.`,
+      rows:[{a:'Cash (+A)',i:false,dr:proceeds,cr:0},{a:'Loss on Disposal of Assets (+E, −SE)',i:false,dr:loss,cr:0},{a:'Land (−A)',i:true,dr:0,cr:cost}],
+      expl:`Land always removed at book value. Loss = $${fmt(cost)}−$${fmt(proceeds)}=$${fmt(loss)}. Debits: $${fmt(proceeds)}+$${fmt(loss)}=$${fmt(cost)} = credit $${fmt(cost)} ✓`};},
+  ()=>{// Paying multiple payables — no new expense
+    const ap=ri(3,12)*ri(4,10);const up=ri(2,8)*ri(4,10);const total=ap+up;
+    return{type:'je',mod:7,pts:18,tag:'Journal Entry',rowCount:3,
+      q:`A company paid $${fmt(total)} cash: $${fmt(ap)} to reduce Accounts Payable and $${fmt(up)} to clear Utilities Payable from last quarter.`,
+      hint1:'Both are liability payments — NOT new expenses. Those expenses were recorded last quarter when incurred.',
+      hint2:`Dr Accounts Payable $${fmt(ap)}, Dr Utilities Payable $${fmt(up)}, Cr Cash $${fmt(total)}.`,
+      rows:[{a:'Accounts Payable (−L)',i:false,dr:ap,cr:0},{a:'Utilities Payable (−L)',i:false,dr:up,cr:0},{a:'Cash (−A)',i:true,dr:0,cr:total}],
+      expl:`No new expense — both were recorded last quarter. Paying clears the liability only. $${fmt(ap)}+$${fmt(up)}=$${fmt(total)} ✓`};},
+  ()=>{// Sell short-term investments at cost
+    const amt=ri(10,80)*5;
+    return{type:'je',mod:6,pts:15,tag:'Journal Entry',rowCount:2,
+      q:`A company sold $${fmt(amt)} of short-term investments for exactly $${fmt(amt)} cash (no gain or loss).`,
+      hint1:'One asset goes out (Short-Term Investments decrease), another comes in (Cash increases). Same amount.',
+      hint2:`Dr Cash $${fmt(amt)} / Cr Short-Term Investments $${fmt(amt)}.`,
+      rows:[{a:'Cash (+A)',i:false,dr:amt,cr:0},{a:'Short-Term Investments (−A)',i:true,dr:0,cr:amt}],
+      expl:`Asset swap — no income effect. Cash up, Short-Term Investments down. ΔA=$0 net, ΔL=$0, ΔSE=$0 ✓`};}
+];
+
+// ── ADJUSTING ENTRIES (Module 8) ──────────────────────────────────
+const ADJ_GENS = [
+  ()=>{// Prepaid expense
+    const mo=ri(3,12),rate=ri(100,600),used=ri(1,mo);
+    const total=mo*rate,exp=used*rate;
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Deferral — Prepaid Expense',
+      q:`A company paid $${fmt(total)} for a ${mo}-month insurance policy ($${fmt(rate)}/month). At period end, ${used} month(s) have elapsed.<br><em>Calculate and record the adjusting entry.</em>`,
+      calcHint:`Expense = ${used} × $${fmt(rate)} = $${fmt(exp)}`,
+      hint1:'DEFERRAL: Cash was paid BEFORE the expense was incurred. Move from Asset to Expense as time passes.',
+      hint2:`Dr Insurance Expense $${fmt(exp)} / Cr Prepaid Insurance $${fmt(exp)}.`,
+      rows:[{a:'Insurance Expense (+E, −SE)',i:false,dr:exp,cr:0},{a:'Prepaid Insurance (−A)',i:true,dr:0,cr:exp}],
+      expl:`DEFERRAL: Cash paid before benefit received. Each month, $${fmt(rate)} moves from Prepaid (asset) to Expense. ${used} month(s) used = $${fmt(exp)}.`};},
+  ()=>{// Unearned revenue
+    const total=ri(500,4000),pct=pick([25,33,50,75]),earned=Math.round(total*pct/100);
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Deferral — Unearned Revenue',
+      q:`A company received $${fmt(total)} in advance for gift cards. By period end, ${pct}% ($${fmt(earned)}) of gift cards have been redeemed.<br><em>Record the adjusting entry.</em>`,
+      calcHint:`Earned = $${fmt(total)} × ${pct}% = $${fmt(earned)}`,
+      hint1:'DEFERRAL: Cash received BEFORE revenue earned. Move from Liability to Revenue as services are performed.',
+      hint2:`Dr Unearned Revenue $${fmt(earned)} / Cr Service Revenue $${fmt(earned)}.`,
+      rows:[{a:'Unearned Revenue (−L)',i:false,dr:earned,cr:0},{a:'Service Revenue (+R, +SE)',i:true,dr:0,cr:earned}],
+      expl:`DEFERRAL: Cash received before services delivered. As gift cards are redeemed, transfer from Liability to Revenue: $${fmt(earned)}.`};},
+  ()=>{// Accrued wages
+    const days=ri(2,10),daily=ri(50,250),tot=days*daily;
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Accrual — Accrued Expense (Wages)',
+      q:`Employees worked the last ${days} days of the period at $${fmt(daily)}/day ($${fmt(tot)} total). They have not been paid yet.<br><em>Record the adjusting entry.</em>`,
+      calcHint:`Wages = ${days} days × $${fmt(daily)} = $${fmt(tot)}`,
+      hint1:'ACCRUAL: Work (action) happened BEFORE cash payment. Record the expense and the liability.',
+      hint2:`Dr Wages Expense $${fmt(tot)} / Cr Wages Payable $${fmt(tot)}.`,
+      rows:[{a:'Wages Expense (+E, −SE)',i:false,dr:tot,cr:0},{a:'Wages Payable (+L)',i:true,dr:0,cr:tot}],
+      expl:`ACCRUAL: Expense incurred before cash paid. Recognize the expense and obligation: $${fmt(tot)}.`};},
+  ()=>{// Accrued interest earned
+    const p=ri(2000,20000),r=pick([4,5,6,8,10]),mo=ri(1,3);
+    const int=Math.round(p*r/100*mo/12);
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Accrual — Accrued Revenue (Interest)',
+      q:`A company has a $${fmt(p)} investment earning ${r}% annual interest. At period end, ${mo} month(s) of interest has been earned but not yet received.<br><em>Formula: Principal × Rate × (Months/12). Record the adjusting entry.</em>`,
+      calcHint:`Interest = $${fmt(p)} × ${r}% × (${mo}/12) = $${fmt(int)}`,
+      hint1:'ACCRUAL: Revenue earned BEFORE cash received. Record the asset (receivable) and the revenue.',
+      hint2:`Dr Interest Receivable $${fmt(int)} / Cr Interest Revenue $${fmt(int)}.`,
+      rows:[{a:'Interest Receivable (+A)',i:false,dr:int,cr:0},{a:'Interest Revenue (+R, +SE)',i:true,dr:0,cr:int}],
+      expl:`ACCRUAL: Revenue earned but cash not yet received. Formula: $${fmt(p)} × ${r}% × ${mo}/12 = $${fmt(int)}.`};},
+  ()=>{// Depreciation
+    const cost=ri(10000,100000),life=pick([5,10,15,20]),ann=Math.round(cost/life),qtr=Math.round(ann/4);
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Valuation — Depreciation',
+      q:`Equipment costs $${fmt(cost)} with a ${life}-year useful life (straight-line, no salvage). Annual depreciation = $${fmt(ann)}. Record one quarter of depreciation.`,
+      calcHint:`Quarterly = $${fmt(ann)} ÷ 4 = $${fmt(qtr)}`,
+      hint1:'VALUATION: Records the cost of using up long-term assets. Credit goes to Accumulated Depreciation (a contra-asset).',
+      hint2:`Dr Depreciation Expense $${fmt(qtr)} / Cr Accumulated Depreciation $${fmt(qtr)}.`,
+      rows:[{a:'Depreciation Expense (+E, −SE)',i:false,dr:qtr,cr:0},{a:'Accumulated Depreciation (+XA)',i:true,dr:0,cr:qtr}],
+      expl:`Depreciation = cost allocation over useful life. Accumulated Depreciation is a contra-asset (credit balance) reducing book value. Quarterly = $${fmt(ann)}÷4 = $${fmt(qtr)}.`};},
+  ()=>{// Accrued utilities
+    const util=ri(5,30)*ri(3,8);
+    return{type:'adj',mod:8,pts:25,tag:'Adjusting Entry',rowCount:2,
+      adjType:'Accrual — Accrued Expense (Utilities)',
+      q:`A company received a utility bill for $${fmt(util)} for usage during the quarter. The bill will be paid next quarter.<br><em>Record the adjusting entry.</em>`,
+      calcHint:`Utilities incurred = $${fmt(util)}`,
+      hint1:'ACCRUAL: Service used (action) BEFORE cash payment. Record the expense and the payable.',
+      hint2:`Dr Utilities Expense $${fmt(util)} / Cr Utilities Payable $${fmt(util)}.`,
+      rows:[{a:'Utilities Expense (+E, −SE)',i:false,dr:util,cr:0},{a:'Utilities Payable (+L)',i:true,dr:0,cr:util}],
+      expl:`ACCRUAL: Utilities were used this period but not yet paid. Record expense now; cash outflow next period.`};}
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  FOCUS MODES
+// ══════════════════════════════════════════════════════════════════
+const MODES = [
+  {id:'mixed',icon:'🎯',name:'Full Exam Mix',desc:'All question types — MC, TF, Journal Entries, Adjusting Entries, Balance Sheet Matching',
+   build:n=>{
+     const pool=[
+       ...shuffle(M6_MC.map(fn=>fn())).slice(0,2),
+       ...shuffle(M7_MC.map(fn=>fn())).slice(0,2),
+       ...shuffle(M8_MC.map(fn=>fn())).slice(0,1),
+       genBS(),
+       shuffle(JE_GENS.map(fn=>fn())).slice(0,1)[0],
+       shuffle(ADJ_GENS.map(fn=>fn())).slice(0,1)[0],
+     ];
+     return shuffle(pool).slice(0,Math.min(n,pool.length));
+   }},
+  {id:'m6',icon:'📊',name:'Module 6 Only',desc:'Balance Sheet concepts, accounting equation, transaction analysis, Give & Get framework',
+   build:n=>{
+     const pool=[...M6_MC.map(fn=>fn()),genBS(),...shuffle(JE_GENS).slice(0,6).map(fn=>fn()).filter(q=>q.mod===6)];
+     return shuffle(pool).slice(0,Math.min(n,pool.length));
+   }},
+  {id:'m7',icon:'📈',name:'Module 7 Only',desc:'Income statement, accrual accounting, revenue/expense recognition, operating cycle',
+   build:n=>{
+     const pool=[...M7_MC.map(fn=>fn()),...shuffle(JE_GENS).map(fn=>fn()).filter(q=>q.mod===7)];
+     return shuffle(pool).slice(0,Math.min(n,pool.length));
+   }},
+  {id:'m8',icon:'⚙️',name:'Module 8 Only',desc:'Adjusting entries, deferrals, accruals, depreciation, closing process, asset turnover',
+   build:n=>{
+     const pool=[...M8_MC.map(fn=>fn()),...ADJ_GENS.map(fn=>fn())];
+     return shuffle(pool).slice(0,Math.min(n,pool.length));
+   }},
+  {id:'je',icon:'✏️',name:'Journal Entries Only',desc:'Hard multi-line journal entries from Modules 6 & 7 — type accounts AND amounts yourself',
+   build:n=>shuffle(JE_GENS.map(fn=>fn())).slice(0,Math.min(n,JE_GENS.length))},
+  {id:'adj',icon:'🔧',name:'Adjusting Entries Only',desc:'All 5 types: prepaid expenses, unearned revenue, accrued expenses, accrued revenue, depreciation',
+   build:n=>shuffle(ADJ_GENS.map(fn=>fn())).slice(0,Math.min(n,ADJ_GENS.length))},
+  {id:'mc',icon:'💡',name:'MC & True/False Only',desc:'Pure concept questions from Modules 6, 7, and 8 — great for rapid review',
+   build:n=>shuffle([...M6_MC.map(fn=>fn()),...M7_MC.map(fn=>fn()),...M8_MC.map(fn=>fn())]).slice(0,Math.min(n,30))},
+  {id:'bs',icon:'🗂️',name:'Balance Sheet Matching',desc:'Classify accounts into Current Assets, Non-Current Assets, Liabilities, and Equity',
+   build:n=>Array.from({length:Math.min(n,3)},()=>genBS())},
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+let APP={screen:'lobby',selMode:'mixed',qty:8,qs:[],cur:0,
+  status:[],earned:[],hintsUsed:[],matchSel:null,matchMatched:{}};
+
+// ══════════════════════════════════════════════════════════════════
+//  LOBBY
+// ══════════════════════════════════════════════════════════════════
+function renderLobby(){
+  document.getElementById('root').innerHTML=`
+  <div class="lobby">
+    <div class="lobby-title">ACCT 303 — Hard Mode</div>
+    <div class="lobby-sub">Modules 6, 7 & 8 · Randomized numbers every round · Choose your focus</div>
+    <div class="mode-grid">${MODES.map(m=>`
+      <div class="mode-card${APP.selMode===m.id?' selected':''}" onclick="selMode('${m.id}')">
+        <div class="mode-icon">${m.icon}</div>
+        <div class="mode-name">${m.name}</div>
+        <div class="mode-desc">${m.desc}</div>
+      </div>`).join('')}</div>
+    <div style="font-size:13px;color:#4a5a70;font-family:sans-serif;margin-bottom:.75rem">Number of questions:</div>
+    <div class="qty-row">
+      <button class="qty-btn" onclick="adjQty(-2)">−</button>
+      <div class="qty-num" id="qty-num">${APP.qty}</div>
+      <button class="qty-btn" onclick="adjQty(2)">+</button>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startExam()">Start Exam →</button>
+    <div class="lobby-warn" id="lobby-warn"></div>
+  </div>`;
+}
+function selMode(id){APP.selMode=id;renderLobby();}
+function adjQty(d){APP.qty=Math.max(2,Math.min(20,APP.qty+d));document.getElementById('qty-num').textContent=APP.qty;}
+function startExam(){
+  const mode=MODES.find(m=>m.id===APP.selMode);
+  APP.qs=mode.build(APP.qty);
+  if(!APP.qs.length){document.getElementById('lobby-warn').textContent='Not enough questions for this mode. Try a different one.';return;}
+  APP.cur=0;APP.status=APP.qs.map(()=>'unanswered');APP.earned=APP.qs.map(()=>0);APP.hintsUsed=APP.qs.map(()=>0);
+  APP.screen='exam';APP.matchSel=null;APP.matchMatched={};
+  render();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MAIN RENDER
+// ══════════════════════════════════════════════════════════════════
+function render(){
+  if(APP.screen==='lobby'){renderLobby();return;}
+  if(APP.screen==='final'){renderFinal();return;}
+  const root=document.getElementById('root');
+  const q=APP.qs[APP.cur];
+  const locked=APP.status[APP.cur]!=='unanswered';
+  const tp=APP.qs.reduce((a,q)=>a+q.pts,0);
+  const te=APP.earned.reduce((a,b)=>a+b,0);
+  const pct=APP.qs.filter((_,i)=>APP.status[i]!=='unanswered').length>0?Math.round(te/tp*100):null;
+  const modCls={'6':'b-m6','7':'b-m7','8':'b-m8'}[q.mod]||'b-mc';
+  const typeCls={je:'b-je',adj:'b-adj',bs:'b-bs',mc:'b-mc',tf:'b-mc'}[q.type]||'b-mc';
+
+  let qContent='';
+  if(q.type==='mc') qContent=renderMCContent(q,locked);
+  else if(q.type==='tf') qContent=renderTFContent(q,locked);
+  else if(q.type==='je'||q.type==='adj') qContent=renderJEContent(q,locked);
+  else if(q.type==='bs') qContent=renderBSContent(q,locked);
+
+  root.innerHTML=`
+  <div class="top-bar">
+    <div class="exam-title">${MODES.find(m=>m.id===APP.selMode)?.icon} ${MODES.find(m=>m.id===APP.selMode)?.name}</div>
+    <div class="pills">
+      <div class="pill ${pct!==null&&pct>=70?'good':pct!==null&&pct<50?'hot':''}">${te}/${tp} pts</div>
+      <div class="pill">Q ${APP.cur+1}/${APP.qs.length}</div>
+      <div class="pill">${pct!==null?pct+'%':'—'}</div>
+    </div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" style="width:${APP.cur/APP.qs.length*100}%"></div></div>
+  <div class="nav-row">${APP.qs.map((_,i)=>`<div class="nav-dot ${i===APP.cur?'active':APP.status[i]}" onclick="goQ(${i})">${i+1}</div>`).join('')}</div>
+  <div class="q-card">
+    <div class="q-head">
+      <div class="q-head-left">
+        <span class="q-num-txt">Q${APP.cur+1}</span>
+        <span class="badge ${modCls}">Mod ${q.mod}</span>
+        <span class="badge ${typeCls}">${q.tag}</span>
+        <span class="badge b-hard">Hard</span>
+        ${q.adjType?`<span class="badge b-adj" style="font-size:10px">${q.adjType}</span>`:''}
+      </div>
+      <div class="q-pts">${q.pts} pts</div>
+    </div>
+    <div class="q-body">
+      ${qContent}
+      <div class="fb" id="fb"></div>
+      <div class="expl" id="expl"></div>
+      <div class="ak" id="ak"><div class="ak-label">Correct Answer</div><table class="ak-table"><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="ak-body"></tbody></table></div>
+      <div class="btn-row">
+        ${APP.cur>0?'<button class="btn btn-prev" onclick="goQ(APP.cur-1)">← Prev</button>':''}
+        ${!locked&&(q.type==='mc'||q.type==='tf')?'':''}
+        ${!locked&&(q.type==='je'||q.type==='adj')?'<button class="btn btn-check" onclick="checkJE()">Check Answer</button><button class="btn btn-reveal" onclick="revealJE()">Show Answer</button>':''}
+        ${APP.cur<APP.qs.length-1?'<button class="btn btn-next" onclick="goQ(APP.cur+1)">Next →</button>':'<button class="btn btn-next" onclick="APP.screen=\'final\';render()">See Results →</button>'}
+      </div>
+    </div>
+  </div>`;
+
+  if(locked) restoreLocked(q);
+}
+
+// ── MC CONTENT ────────────────────────────────────────────────────
+function renderMCContent(q,locked){
+  return`<div class="scenario">${q.q}</div>
+  <div class="options">${q.opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="checkMC(${i})" ${locked?'disabled':''}>${o}</button>`).join('')}</div>`;
+}
+
+// ── TF CONTENT ────────────────────────────────────────────────────
+function renderTFContent(q,locked){
+  return`<div class="scenario"><em>True or False:</em> ${q.q}</div>
+  <div class="tf-row">
+    <button class="tf-btn" id="tfT" onclick="checkTF('True')" ${locked?'disabled':''}>True</button>
+    <button class="tf-btn" id="tfF" onclick="checkTF('False')" ${locked?'disabled':''}>False</button>
+  </div>`;
+}
+
+// ── JE / ADJ CONTENT ─────────────────────────────────────────────
+function renderJEContent(q,locked){
+  const calcBox=q.calcHint?`<div class="hint-box" style="display:block;margin-bottom:.75rem;border-color:#4a8fa8;background:#0d1e30;color:#88b8d8"><strong>Calculation:</strong> ${q.calcHint}</div>`:'';
+  let rows='';
+  for(let i=0;i<q.rowCount;i++){
+    rows+=`<tr id="row_${i}"><td class="rn">${i+1}</td>
+    <td><input class="ai" id="acc_${i}" type="text" placeholder="${i===0?'Account name (debits first)':'Account name'}" ${locked?'disabled':''}></td>
+    <td style="width:110px"><input class="ni" id="dr_${i}" type="number" min="0" placeholder="0" ${locked?'disabled':''}></td>
+    <td style="width:110px"><input class="ni" id="cr_${i}" type="number" min="0" placeholder="0" ${locked?'disabled':''}></td></tr>`;
+  }
+  return`<div class="scenario">${q.q}</div>
+  ${calcBox}
+  <div class="hint-row">
+    <span class="hchip" id="h1" onclick="showHint(1)">💡 Hint 1: Accounts</span>
+    <span class="hchip" id="h2" onclick="showHint(2)">Hint 2: Amounts</span>
+  </div>
+  <div class="hint-box" id="hbox"></div>
+  <div class="je-label">Journal Entry</div>
+  <div class="row-note">This entry has <strong>${q.rowCount} lines</strong>. Debits first, credits below (indented by convention). Type account names AND amounts.</div>
+  <table class="je-table"><thead><tr><th style="width:24px">#</th><th>Account Title</th><th style="width:110px;text-align:right">Debit</th><th style="width:110px;text-align:right">Credit</th></tr></thead>
+  <tbody>${rows}</tbody></table>`;
+}
+
+// ── BS MATCHING CONTENT ───────────────────────────────────────────
+function renderBSContent(q,locked){
+  const matched=APP.matchMatched;
+  const accHtml=q.items.map((item,i)=>{
+    const isDone=Object.keys(matched).includes(item.name);
+    const isSel=APP.matchSel===item.name&&!isDone;
+    return`<button class="match-btn${isDone?' match-done':isSel?' match-sel':''}" id="ma_${i}" onclick="matchAcc('${item.name.replace(/'/g,"\\'")}')" ${isDone||locked?'disabled':''}>${isDone?'✓ ':''} ${item.name}</button>`;
+  }).join('');
+  const catHtml=q.cats.map((cat,i)=>{
+    const items=Object.entries(matched).filter(([_,v])=>v===cat).map(([k])=>k);
+    return`<div style="margin-bottom:8px">
+      <button class="match-btn" style="font-weight:bold;border-color:#2a3a50;color:#4a8fa8;cursor:${locked?'default':'pointer'}" onclick="${locked?'':'matchCat(\''+cat+'\')'}">${cat}</button>
+      ${items.map(name=>`<div style="font-size:12px;color:#27ae60;padding:2px 8px;margin-top:2px">✓ ${name}</div>`).join('')}
+    </div>`;
+  }).join('');
+  return`<div class="scenario">${q.text||'Match each account to its correct Balance Sheet classification. Click an account, then click a category.'}</div>
+  <div class="match-cols">
+    <div><div class="match-col-head">Accounts (${Object.keys(matched).length}/${q.items.length} matched)</div>${accHtml}</div>
+    <div><div class="match-col-head">Categories</div>${catHtml}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INTERACTION HANDLERS
+// ══════════════════════════════════════════════════════════════════
+function checkMC(idx){
+  const q=APP.qs[APP.cur];
+  document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(b.textContent.trim()===q.ans)b.classList.add('correct');});
+  const btn=document.getElementById('opt'+idx);
+  const chosen=btn.textContent.trim();
+  const ok=chosen===q.ans;
+  if(!ok)btn.classList.add('wrong');
+  const pts=ok?q.pts:0;
+  APP.status[APP.cur]=ok?'correct':'wrong';APP.earned[APP.cur]=pts;
+  showFB(ok?'ok':'err',ok?`✓ Correct! ${pts} pts.`:`✗ Incorrect. The answer is: <strong>${q.ans}</strong>.`);
+  showExpl(q.expl);
+  reRenderNav();
+}
+
+function checkTF(chosen){
+  const q=APP.qs[APP.cur];
+  ['True','False'].forEach(v=>{const b=document.getElementById('tf'+v[0]);if(b){b.disabled=true;if(v===q.ans)b.classList.add('correct');}});
+  const ok=chosen===q.ans;
+  const btn=document.getElementById('tf'+chosen[0]);if(btn&&!ok)btn.classList.add('wrong');
+  APP.status[APP.cur]=ok?'correct':'wrong';APP.earned[APP.cur]=ok?q.pts:0;
+  showFB(ok?'ok':'err',ok?`✓ Correct! ${ok?q.pts:0} pts.`:`✗ Incorrect. The answer is: <strong>${q.ans}</strong>.`);
+  showExpl(q.expl);
+  reRenderNav();
+}
+
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim();}
+function accMatch(s,c){
+  const sn=norm(s),cn=norm(c);if(sn===cn)return true;
+  const noise=new Set(['the','a','an','of','and','or','in','on','to','for','with','by','at','from','plus','xse','xa','xr']);
+  const kw=cn.split(' ').filter(w=>w.length>2&&!noise.has(w));
+  return kw.length>0&&kw.filter(k=>sn.includes(k)).length/kw.length>=0.55;
+}
+function amtOk(v,e){return Math.abs((parseInt(String(v).replace(/[^0-9]/g,''))||0)-e)<=1;}
+
+function showHint(n){
+  const q=APP.qs[APP.cur];
+  const box=document.getElementById('hbox');if(!box)return;
+  const msg=n===1?q.hint1:q.hint2;
+  box.innerHTML=`<strong>Hint ${n}:</strong> ${msg}`;box.style.display='block';
+  const el=document.getElementById('h'+n);if(el)el.classList.add('used');
+  if(APP.hintsUsed[APP.cur]<n)APP.hintsUsed[APP.cur]=n;
+}
+
+function checkJE(){
+  const q=APP.qs[APP.cur];let ah=0,mh=0;
+  q.rows.forEach((r,i)=>{
+    const av=(document.getElementById('acc_'+i)?.value||'').trim();
+    const dv=document.getElementById('dr_'+i)?.value||'0';
+    const cv=document.getElementById('cr_'+i)?.value||'0';
+    const ao=accMatch(av,r.a),dco=amtOk(dv,r.dr)&&amtOk(cv,r.cr);
+    if(ao)ah++;if(dco)mh++;
+    const row=document.getElementById('row_'+i);
+    if(row)row.className=(ao?1:0)+(dco?1:0)===2?'row-ok':(ao?1:0)+(dco?1:0)===1?'row-partial':'row-bad';
+  });
+  lockJE(q);
+  const tf=q.rowCount*2,hits=ah+mh,ratio=hits/tf,hp=APP.hintsUsed[APP.cur];
+  let pts=0,st;
+  if(ratio===1){pts=Math.max(Math.round(q.pts*(1-hp*.12)),Math.round(q.pts*.6));st='correct';}
+  else if(ratio>=0.5){pts=Math.round(q.pts*ratio*.7);st='partial';}
+  else{pts=0;st='wrong';}
+  APP.status[APP.cur]=st;APP.earned[APP.cur]=pts;
+  const fbMsg=st==='correct'?`✓ Correct! <strong>${pts}/${q.pts} pts</strong>${hp>0?' (hint penalty applied)':''}.`
+    :st==='partial'?`Partial — ${hits}/${tf} fields correct. <strong>${pts}/${q.pts} pts</strong>.`
+    :`Incorrect (${hits}/${tf} correct). See answer key below.`;
+  showFB(st==='correct'?'ok':st==='partial'?'warn':'err',fbMsg);
+  showExpl(q.expl);showAK(q);reRenderNav();
+  document.querySelectorAll('.btn-check,.btn-reveal').forEach(b=>b.style.display='none');
+}
+
+function revealJE(){
+  const q=APP.qs[APP.cur];
+  q.rows.forEach((r,i)=>{
+    const a=document.getElementById('acc_'+i),dr=document.getElementById('dr_'+i),cr=document.getElementById('cr_'+i);
+    if(a){a.value=r.a;a.disabled=true;}if(dr){dr.value=r.dr||'';dr.disabled=true;}if(cr){cr.value=r.cr||'';cr.disabled=true;}
+    const row=document.getElementById('row_'+i);if(row)row.className='row-shown';
+  });
+  APP.status[APP.cur]='revealed';APP.earned[APP.cur]=0;
+  showFB('inf','Answer revealed — 0 pts. Study the explanation!');
+  showExpl(q.expl);showAK(q);reRenderNav();
+  document.querySelectorAll('.btn-check,.btn-reveal').forEach(b=>b.style.display='none');
+}
+
+function lockJE(q){for(let i=0;i<q.rowCount;i++){const a=document.getElementById('acc_'+i),dr=document.getElementById('dr_'+i),cr=document.getElementById('cr_'+i);if(a)a.disabled=true;if(dr)dr.disabled=true;if(cr)cr.disabled=true;}}
+
+function matchAcc(name){
+  if(APP.matchMatched[name])return;
+  APP.matchSel=APP.matchSel===name?null:name;
+  render();
+}
+
+function matchCat(cat){
+  const q=APP.qs[APP.cur];
+  if(!APP.matchSel)return;
+  const item=q.items.find(it=>it.name===APP.matchSel);
+  if(!item)return;
+  const correctCat=q.catKeys[item.cat];
+  if(cat===correctCat){
+    APP.matchMatched[item.name]=cat;APP.matchSel=null;
+    if(Object.keys(APP.matchMatched).length===q.items.length){
+      APP.status[APP.cur]='correct';APP.earned[APP.cur]=q.pts;
+      render();
+      showFB('ok',`✓ All ${q.items.length} accounts matched correctly! ${q.pts} pts.`);
+      showExpl(q.expl);reRenderNav();
+    } else {
+      render();
+      showFB('ok',`✓ Correct! ${Object.keys(APP.matchMatched).length}/${q.items.length} matched.`);
+    }
+  } else {
+    APP.matchSel=null;render();
+    showFB('err',`✗ Not quite. Hint: think about whether "${item.name}" is short-term or long-term, and whether it's an asset, liability, or equity account.`);
+  }
+}
+
+function showFB(cls,html){const el=document.getElementById('fb');if(el){el.className='fb '+cls;el.innerHTML=html;el.style.display='block';}}
+function showExpl(txt){const el=document.getElementById('expl');if(el){el.innerHTML=`<strong>Explanation:</strong> ${txt}`;el.style.display='block';}}
+function showAK(q){
+  const ak=document.getElementById('ak');const body=document.getElementById('ak-body');
+  if(ak&&body&&q.rows){
+    body.innerHTML=q.rows.map(r=>`<tr><td class="${r.i?'ak-ind':''}">${r.a}</td><td class="ak-amt">${r.dr||''}</td><td class="ak-amt">${r.cr||''}</td></tr>`).join('');
+    ak.style.display='block';
+  }
+}
+
+function restoreLocked(q){
+  const st=APP.status[APP.cur];
+  if(q.type==='mc'){
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent.trim()===q.ans)b.classList.add('correct');});
+    showFB(st==='correct'?'ok':'err',st==='correct'?`✓ Correct! ${APP.earned[APP.cur]} pts.`:`✗ Incorrect. Answer: <strong>${q.ans}</strong>.`);
+    showExpl(q.expl);
+  } else if(q.type==='tf'){
+    ['True','False'].forEach(v=>{const b=document.getElementById('tf'+v[0]);if(b){b.disabled=true;if(v===q.ans)b.classList.add('correct');}});
+    showFB(st==='correct'?'ok':'err',st==='correct'?`✓ Correct! ${APP.earned[APP.cur]} pts.`:`✗ Incorrect. Answer: <strong>${q.ans}</strong>.`);
+    showExpl(q.expl);
+  } else if(q.type==='je'||q.type==='adj'){
+    q.rows.forEach((r,i)=>{
+      const a=document.getElementById('acc_'+i),dr=document.getElementById('dr_'+i),cr=document.getElementById('cr_'+i);
+      if(a){a.value=r.a;a.disabled=true;}if(dr){dr.value=r.dr||'';dr.disabled=true;}if(cr){cr.value=r.cr||'';cr.disabled=true;}
+      const row=document.getElementById('row_'+i);
+      if(row)row.className=st==='correct'?'row-ok':st==='partial'?'row-partial':st==='wrong'?'row-bad':'row-shown';
+    });
+    showFB(st==='correct'?'ok':st==='partial'?'warn':st==='wrong'?'err':'inf',
+      st==='correct'?`✓ Correct! ${APP.earned[APP.cur]}/${q.pts} pts.`:
+      st==='partial'?`Partial — ${APP.earned[APP.cur]}/${q.pts} pts.`:
+      st==='revealed'?'Answer revealed. Study the explanation.':'Incorrect. See key below.');
+    showExpl(q.expl);showAK(q);
+  }
+}
+
+function reRenderNav(){
+  const navRow=document.querySelector('.nav-row');
+  if(navRow)navRow.innerHTML=APP.qs.map((_,i)=>`<div class="nav-dot ${i===APP.cur?'active':APP.status[i]}" onclick="goQ(${i})">${i+1}</div>`).join('');
+  const te=APP.earned.reduce((a,b)=>a+b,0);const tp=APP.qs.reduce((a,q)=>a+q.pts,0);
+  const att=APP.status.filter(s=>s!=='unanswered').length;
+  const pct=att>0?Math.round(te/tp*100):null;
+  const pills=document.querySelector('.pills');
+  if(pills)pills.innerHTML=`<div class="pill ${pct!==null&&pct>=70?'good':pct!==null&&pct<50?'hot':''}">${te}/${tp} pts</div><div class="pill">Q ${APP.cur+1}/${APP.qs.length}</div><div class="pill">${pct!==null?pct+'%':'—'}</div>`;
+}
+
+function goQ(i){
+  if(i<0||i>=APP.qs.length)return;
+  APP.cur=i;APP.matchSel=null;render();window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  FINAL SCREEN
+// ══════════════════════════════════════════════════════════════════
+function renderFinal(){
+  const te=APP.earned.reduce((a,b)=>a+b,0),tp=APP.qs.reduce((a,q)=>a+q.pts,0);
+  const pct=Math.round(te/tp*100);
+  const grade=pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+  const msg=pct>=90?'Outstanding!':pct>=80?'Great work!':pct>=70?'Good — review the explanations.':'Keep practicing — you\'ve got this!';
+  document.getElementById('root').innerHTML=`
+  <div class="final">
+    <div style="font-size:14px;color:#4a5a70;font-family:sans-serif;margin-bottom:.5rem">${MODES.find(m=>m.id===APP.selMode)?.icon} ${MODES.find(m=>m.id===APP.selMode)?.name}</div>
+    <div class="final-score">${te}<span style="font-size:24px;color:#4a5a70">/${tp}</span></div>
+    <div class="final-sub">${pct}% — Grade ${grade} · ${msg}</div>
+    <div class="final-grid">${APP.qs.map((q,i)=>`
+      <div class="fi">
+        <div class="fi-label">Q${i+1}: ${q.tag}${q.adjType?' ('+q.adjType.split('—')[1]?.trim()+')':''}</div>
+        <div class="fi-val">${APP.earned[i]}/${q.pts} pts
+          <span style="font-size:12px;font-weight:400;color:${APP.status[i]==='correct'?'#27ae60':APP.status[i]==='partial'?'#e67e22':APP.status[i]==='revealed'?'#8e44ad':'#c0392b'}">${APP.status[i]}</span>
+        </div>
+      </div>`).join('')}
+    </div>
+    <button class="new-btn" onclick="APP.matchSel=null;APP.matchMatched={};startExam()">🔄 New Round (Same Mode, New Numbers)</button>
+    <button class="back-btn" onclick="APP.screen='lobby';renderLobby()">← Change Focus Mode</button>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════════════════
+renderLobby();
+</script>
+</body>
+</html>
